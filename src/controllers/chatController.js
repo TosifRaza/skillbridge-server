@@ -157,10 +157,21 @@ class ChatController {
     }
   }
 
+  async sendAudio(req, res, next) {
+    try {
+      const { conversationId } = req.params;
+      const message = await ChatService.sendAudio(conversationId, req.user.id, req.file);
+      req.app.get('io')?.to(conversationId).emit('receive-message', message);
+      res.status(201).json(new ApiResponse(201, message, 'Audio message sent'));
+    } catch (error) {
+      next(error);
+    }
+  }
+
   async getDocument(req, res, next) {
     try {
       const attachment = await ChatService.getDocument(req.params.conversationId, req.user.id, req.params.messageId);
-      res.attachment(attachment.name).type('application/pdf').set('Cache-Control', 'private, no-store').send(attachment.data);
+      res.attachment(attachment.name).type(attachment.contentType || 'application/pdf').set('Cache-Control', 'private, no-store').send(attachment.data);
     } catch (error) {
       next(error);
     }

@@ -58,7 +58,7 @@ const express = require('express');
 const router = express.Router();
 const chatController = require('../controllers/chatController');
 const { protect } = require('../middlewares/authMiddleware');
-const { uploadChatImage, uploadChatDocument } = require('../middlewares/uploadMiddleware');
+const { uploadChatImage, uploadChatDocument, uploadChatAudio } = require('../middlewares/uploadMiddleware');
 
 // FIX: Added /conversations route BEFORE /:conversationId
 router.get('/conversations', protect, chatController.getConversations);
@@ -67,6 +67,7 @@ router.get('/calls/ice-servers', protect, chatController.getIceServers);
 router.get('/:conversationId', protect, chatController.getChatHistory);
 router.post('/:conversationId/files', protect, uploadChatDocument, chatController.sendDocument);
 router.get('/:conversationId/files/:messageId', protect, chatController.getDocument);
+router.post('/:conversationId/audio', protect, uploadChatAudio, chatController.sendAudio);
 
 router.post(
   '/upload-image',

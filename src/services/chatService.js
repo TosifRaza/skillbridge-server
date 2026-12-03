@@ -156,10 +156,32 @@ class ChatService {
       conversationId,
       sender: userId,
       text: typeof text === 'string' ? text.trim() : '',
-      attachment: { name: `${cleanName.slice(0, 100) || 'document'}.pdf`, size: file.size, data: file.buffer },
+      attachment: { name: `${cleanName.slice(0, 100) || 'document'}.pdf`, size: file.size, contentType: 'application/pdf', data: file.buffer },
       readBy: [userId],
     });
 
+    const result = message.toObject();
+    delete result.attachment.data;
+    return result;
+  }
+
+  async sendAudio(conversationId, userId, file) {
+    await this.requireParticipant(conversationId, userId);
+    if (!file?.buffer || !(file.mimetype.startsWith('audio/') || file.mimetype === 'video/mp4')) {
+      throw new ApiError(400, 'Choose a supported audio recording.');
+    }
+    const contentType = file.mimetype.split(';')[0].toLowerCase();
+    const extensionByType = { 'audio/webm': 'webm', 'audio/ogg': 'ogg', 'audio/mp4': 'm4a', 'video/mp4': 'm4a', 'audio/mpeg': 'mp3', 'audio/wav': 'wav', 'audio/x-wav': 'wav' };
+    const extension = extensionByType[contentType] || 'webm';
+    const message = await Message.create({
+      conversationId,
+      sender: userId,
+      type: 'audio',
+      text: '',
+      attachment: { name: `voice-message.${extension}`, size: file.size, contentType, data: file.buffer },
+      readBy: [userId],
+    });
+    await message.populate('sender', 'email role');
     const result = message.toObject();
     delete result.attachment.data;
     return result;
@@ -173,9 +195,14 @@ class ChatService {
     return message.attachment;
   }
 
-  async createMessage(conversationId, senderId, text, imageUrl = null, imageUrls = []) {
+  async createMessage(conversationId, senderId, text, imageUrl = null, imageUrls = [], type = 'text', location = null) {
     const attachments = [...new Set([...(imageUrls || []), ...(imageUrl ? [imageUrl] : [])])];
-    if (!text && attachments.length === 0) {
+    const validLocation = type === 'location' && Number.isFinite(location?.latitude) && Number.isFinite(location?.longitude)
+      && Math.abs(location.latitude) <= 90 && Math.abs(location.longitude) <= 180;
+    if (type === 'sticker' && (!text || text.length > 16)) throw new ApiError(400, 'Choose a valid sticker.');
+    if (!['text', 'location', 'sticker'].includes(type)) throw new ApiError(400, 'Unsupported message type.');
+    if (type === 'location' && !validLocation) throw new ApiError(400, 'A valid location is required.');
+    if (!text && attachments.length === 0 && !validLocation) {
       throw new ApiError(400, 'Message must contain text or an image');
     }
 
@@ -185,6 +212,8 @@ class ChatService {
       text,
       imageUrl: attachments[0] || null,
       imageUrls: attachments,
+      type,
+      ...(validLocation ? { location: { latitude: location.latitude, longitude: location.longitude, accuracy: Number.isFinite(location.accuracy) ? location.accuracy : undefined } } : {}),
       readBy: [senderId],
     });
 

@@ -44,5 +44,15 @@ exports.uploadChatImage = upload.single('image'); // Expects field name 'image'
 
 exports.uploadChatDocument = multer({ storage, limits: { fileSize: 5 * 1024 * 1024, files: 1 } }).single('file');
 
+const uploadChatAudio = multer({
+  storage,
+  fileFilter: (req, file, cb) => {
+    const isAudio = file.mimetype.startsWith('audio/') || file.mimetype === 'video/mp4';
+    cb(isAudio ? null : new ApiError(400, 'Choose a supported audio recording.'), isAudio);
+  },
+  limits: { fileSize: 5 * 1024 * 1024, files: 1 },
+});
+exports.uploadChatAudio = uploadChatAudio.single('file');
+
 // FIX: Added missing uploadAvatar export for Profile Pictures
 exports.uploadAvatar = upload.single('avatar');

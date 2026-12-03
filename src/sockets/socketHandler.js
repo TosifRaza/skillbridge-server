@@ -49,14 +49,14 @@ module.exports = (io) => {
     // --- SEND MESSAGE ---
     socket.on('send-message', async (data, callback) => {
       try {
-        const { conversationId, text, imageUrl, imageUrls } = data;
+        const { conversationId, text, imageUrl, imageUrls, type, location } = data;
         
         if (!conversationId) {
           throw new ApiError(400, 'Conversation ID is required');
         }
 
         await ChatService.requireParticipant(conversationId, userId);
-        const message = await ChatService.createMessage(conversationId, userId, text, imageUrl, imageUrls);
+        const message = await ChatService.createMessage(conversationId, userId, text, imageUrl, imageUrls, type, location);
         io.to(conversationId).emit('receive-message', message);
 
         if (callback) callback({ status: 'ok', message });

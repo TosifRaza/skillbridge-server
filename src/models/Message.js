@@ -24,12 +24,18 @@ const messageSchema = new mongoose.Schema({
   attachment: {
     name: String,
     size: Number,
+    contentType: String,
     data: { type: Buffer, select: false },
   },
   type: {
     type: String,
-    enum: ['text', 'call'],
+    enum: ['text', 'call', 'audio', 'location', 'sticker'],
     default: 'text',
+  },
+  location: {
+    latitude: Number,
+    longitude: Number,
+    accuracy: Number,
   },
   call: {
     callId: { type: String },
