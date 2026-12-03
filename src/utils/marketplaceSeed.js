@@ -66,7 +66,7 @@ const DEFAULT_CATEGORIES = [
     subcategories: ['Lawn Mowing', 'Weed Removal', 'Tree Trimming', 'Seasonal Yard Cleanup'],
     keywords: ['gardening', 'landscaping', 'lawn mowing', 'terrace garden', 'plant care', 'yard cleanup', 'pruning'],
     iconKey: 'leaf',
-    imageUrl: '/images/marketplace/hero-local-help.webp',
+    imageUrl: '/images/marketplace/cat-gardening.webp',
     startingPrice: 399,
     currency: 'INR',
     estimatedDuration: '',
@@ -91,7 +91,7 @@ const DEFAULT_CATEGORIES = [
     subcategories: ['Party Setup & Decor', 'Waiters & Servers', 'Cleanup Crews', 'Guest Welcome & Coordination'],
     keywords: ['wedding event staff', 'event staffing', 'party setup', 'event helper', 'catering server', 'event cleanup'],
     iconKey: 'calendar',
-    imageUrl: '/images/marketplace/everyday-moving.webp',
+    imageUrl: '/images/marketplace/cat-event-staffing.webp',
     startingPrice: 599,
     currency: 'INR',
     estimatedDuration: '',
@@ -116,7 +116,7 @@ const DEFAULT_CATEGORIES = [
     subcategories: ['Garage Organization', 'Junk Removal', 'Furniture Assembly', 'Warehouse Labor'],
     keywords: ['general labor', 'handyman helper', 'garage organization', 'junk removal', 'lifting', 'assembly'],
     iconKey: 'wrench',
-    imageUrl: '/images/marketplace/everyday-cleaning.webp',
+    imageUrl: '/images/marketplace/cat-general-labor.webp',
     startingPrice: 349,
     currency: 'INR',
     estimatedDuration: '',
@@ -143,7 +143,7 @@ const DEFAULT_CATEGORIES = [
     subcategories: ['Switch & Socket Replacement', 'Fan & Light Installation', 'MCB & Fuse Troubleshooting', 'Inverter Setup'],
     keywords: ['electrician near me', 'electrical work', 'electrician', 'wiring', 'fan installation', 'switchboard', 'short circuit'],
     iconKey: 'bolt',
-    imageUrl: '/images/marketplace/hero-home-pro.webp',
+    imageUrl: '/images/marketplace/cat-electrical.webp',
     startingPrice: null,
     currency: 'INR',
     estimatedDuration: '',
@@ -193,7 +193,7 @@ const DEFAULT_CATEGORIES = [
     subcategories: ['Door & Lock Repair', 'Cabinet & Hinge Fixing', 'Custom Shelving', 'Wooden Furniture Repair'],
     keywords: ['carpentry', 'carpenter', 'furniture repair', 'door lock', 'woodwork', 'cabinet'],
     iconKey: 'hammer',
-    imageUrl: '/images/marketplace/home-plumbing.webp',
+    imageUrl: '/images/marketplace/cat-carpentry.webp',
     startingPrice: null,
     currency: 'INR',
     estimatedDuration: '',
@@ -218,7 +218,7 @@ const DEFAULT_CATEGORIES = [
     subcategories: ['Interior Wall Painting', 'Exterior Weather Coat', 'Wall Putty & Waterproofing', 'Touch-up & Repainting'],
     keywords: ['painting', 'house painter', 'wall paint', 'waterproofing', 'interior painting'],
     iconKey: 'swatch',
-    imageUrl: '/images/marketplace/hero-home-pro.webp',
+    imageUrl: '/images/marketplace/cat-painting.webp',
     startingPrice: null,
     currency: 'INR',
     estimatedDuration: '',
@@ -270,7 +270,7 @@ const DEFAULT_CATEGORIES = [
     subcategories: ['Business Websites', 'Full-Stack Web Apps', 'E-commerce Storefronts', 'API & Bug Fixing'],
     keywords: ['build a website', 'web & app development', 'web development', 'website developer', 'react', 'mobile app', 'freelance developer'],
     iconKey: 'code',
-    imageUrl: '/images/marketplace/hero-digital-pro.webp',
+    imageUrl: '/images/marketplace/cat-web-development.webp',
     startingPrice: null,
     currency: 'INR',
     estimatedDuration: '',
@@ -295,7 +295,7 @@ const DEFAULT_CATEGORIES = [
     subcategories: ['Logo & Brand Identity', 'Social Media Creatives', 'UI/UX Interface Design', 'Packaging & Print'],
     keywords: ['design a logo', 'graphic design', 'logo design', 'branding', 'ui design', 'poster', 'brochure'],
     iconKey: 'palette',
-    imageUrl: '/images/marketplace/digital-creative.webp',
+    imageUrl: '/images/marketplace/cat-graphic-design.webp',
     startingPrice: null,
     currency: 'INR',
     estimatedDuration: '',
@@ -345,7 +345,7 @@ const DEFAULT_CATEGORIES = [
     subcategories: ['Website & Landing Copy', 'SEO Blog Articles', 'Technical Writing', 'Product Descriptions'],
     keywords: ['content & copywriting', 'content writing', 'copywriter', 'blog writing', 'seo writer', 'scriptwriting'],
     iconKey: 'document',
-    imageUrl: '/images/marketplace/hero-digital-pro.webp',
+    imageUrl: '/images/marketplace/cat-content-writing.webp',
     startingPrice: null,
     currency: 'INR',
     estimatedDuration: '',
@@ -370,7 +370,7 @@ const DEFAULT_CATEGORIES = [
     subcategories: ['Spreadsheet & CRM Cleanup', 'Lead & Web Research', 'Inbox & Calendar Support', 'Document Formatting'],
     keywords: ['data entry', 'virtual assistance', 'virtual assistant', 'excel', 'spreadsheet', 'admin support'],
     iconKey: 'table',
-    imageUrl: '/images/marketplace/hero-digital-pro.webp',
+    imageUrl: '/images/marketplace/cat-data-entry.webp',
     startingPrice: null,
     currency: 'INR',
     estimatedDuration: '',
@@ -498,7 +498,19 @@ const DEFAULT_SETTINGS = {
   },
 };
 
+const LEGACY_SHARED_CATEGORY_IMAGES = new Set([
+  '',
+  '/images/marketplace/everyday-cleaning.webp',
+  '/images/marketplace/everyday-moving.webp',
+  '/images/marketplace/hero-local-help.webp',
+  '/images/marketplace/hero-home-pro.webp',
+  '/images/marketplace/home-plumbing.webp',
+  '/images/marketplace/hero-digital-pro.webp',
+  '/images/marketplace/digital-creative.webp',
+]);
+
 let bootstrapPromise = null;
+let imageSyncDone = false;
 
 async function ensureMarketplaceBootstrapped() {
   if (bootstrapPromise) return bootstrapPromise;
@@ -509,6 +521,27 @@ async function ensureMarketplaceBootstrapped() {
       await ServiceCategory.insertMany(DEFAULT_CATEGORIES, { ordered: false }).catch((err) => {
         if (err.code !== 11000) throw err;
       });
+      imageSyncDone = true;
+    } else if (!imageSyncDone) {
+      const existingCats = await ServiceCategory.find({}, 'slug imageUrl').lean();
+      const bySlug = new Map(existingCats.map((cat) => [cat.slug, cat]));
+      const updates = DEFAULT_CATEGORIES.filter((def) => {
+        const current = bySlug.get(def.slug);
+        if (!current) return false;
+        const currentImg = String(current.imageUrl || '').trim();
+        return currentImg !== def.imageUrl && LEGACY_SHARED_CATEGORY_IMAGES.has(currentImg);
+      });
+      if (updates.length > 0) {
+        await ServiceCategory.bulkWrite(
+          updates.map((def) => ({
+            updateOne: {
+              filter: { slug: def.slug },
+              update: { $set: { imageUrl: def.imageUrl } },
+            },
+          }))
+        );
+      }
+      imageSyncDone = true;
     }
 
     const existingSettings = await MarketplaceSettings.findOne({ key: 'public-landing' });
@@ -516,6 +549,10 @@ async function ensureMarketplaceBootstrapped() {
       await MarketplaceSettings.create(DEFAULT_SETTINGS).catch((err) => {
         if (err.code !== 11000) throw err;
       });
+    } else if (existingSettings.hero?.headline === 'Life needs many skills.\nFind them here.') {
+      existingSettings.hero = { ...DEFAULT_SETTINGS.hero };
+      existingSettings.promoBanner = { ...DEFAULT_SETTINGS.promoBanner };
+      await existingSettings.save();
     }
   })().finally(() => {
     bootstrapPromise = null;
