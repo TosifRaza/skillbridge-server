@@ -210,6 +210,12 @@ class JobService {
 
     const isDirectHire = hiredProvider && mongoose.Types.ObjectId.isValid(hiredProvider);
 
+    const normalizedType = serviceType === 'digital' ? 'digital' : 'local';
+    const hasCoords = Number.isFinite(parseFloat(longitude)) && Number.isFinite(parseFloat(latitude));
+    const coords = normalizedType === 'digital'
+      ? [parseFloat(longitude) || 0, parseFloat(latitude) || 0]
+      : [hasCoords ? parseFloat(longitude) : 88.3639, hasCoords ? parseFloat(latitude) : 22.5726];
+
     // Create Job
     const job = await Job.create({
       title,
@@ -220,15 +226,12 @@ class JobService {
       deadline,
       location: {
         type: 'Point',
-        coordinates: [
-          parseFloat(longitude) || 88.3639,
-          parseFloat(latitude) || 22.5726
-        ],
-        address: address || 'Service Address'
+        coordinates: coords,
+        address: normalizedType === 'digital' ? (address?.trim() || 'Remote / Online') : (address || 'Service Address'),
       },
       images: imageUrls,
       customer: customerId,
-      serviceType: serviceType || 'local',
+      serviceType: normalizedType,
       bookingType: isDirectHire ? 'direct' : 'marketplace',
       hiredProvider: isDirectHire ? hiredProvider : null,
       status: isDirectHire ? 'Assigned' : 'Open'

@@ -10,6 +10,7 @@ const adminRoutes = require('./adminRoutes'); // <-- ADD
 const userRoutes = require('./userRoutes'); // Add import
 const paymentRoutes = require('./paymentRoutes');
 const walletRoutes = require('./walletRoutes');
+const marketplaceRoutes = require('./marketplaceRoutes');
 
 router.use('/auth', authRoutes); // <-- ADD THIS
 router.use('/jobs', jobRoutes); // <-- ADD
@@ -20,6 +21,7 @@ router.use('/admin', adminRoutes); // <-- ADD
 router.use('/users', userRoutes); // Mount route
 router.use('/payments', paymentRoutes);
 router.use('/wallet', walletRoutes);
+router.use('/marketplace', marketplaceRoutes);
 // Health check route for monitoring and uptime checks
 router.get('/health', (req, res) => {
   res.status(200).json({

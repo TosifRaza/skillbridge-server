@@ -18,11 +18,11 @@ const jobSchema = new mongoose.Schema({
     required: [true, 'Category is required'],
     enum: [
       // Phase 1
-      'House Cleaning', 'Moving Helper', 'Loading/Unloading', 'Gardening', 'Event Helper',
+      'House Cleaning', 'Moving Help', 'Moving Helper', 'Gardening & Landscaping', 'Gardening', 'Event Staffing', 'Event Helper', 'General Labor', 'Loading/Unloading',
       // Phase 2
-      'Electrician', 'Plumber', 'Carpenter', 'Painter', 'TV Repair', 'AC Repair',
+      'Electrical Work', 'Electrician', 'Plumbing', 'Plumber', 'Carpentry', 'Carpenter', 'Painting', 'Painter', 'Appliance Repair', 'TV Repair', 'AC Repair',
       // Phase 3
-      'Web Development', 'Graphic Design', 'Video Editing', 'Content Writing', 'Data Entry'
+      'Web & App Development', 'Web Development', 'Graphic Design', 'Video & Audio Editing', 'Video Editing', 'Content & Copywriting', 'Content Writing', 'Data Entry & Virtual Assistance', 'Data Entry'
     ],
   },
   budget: {

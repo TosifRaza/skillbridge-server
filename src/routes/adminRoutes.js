@@ -1,7 +1,15 @@
 const express = require('express');
 const router = express.Router();
 const adminController = require('../controllers/adminController');
+const marketplaceController = require('../controllers/marketplaceController');
 const { protect, authorize } = require('../middlewares/authMiddleware');
+const {
+  validate,
+  updateSettingsValidator,
+  categoryValidator,
+  updateFaqsValidator,
+  testimonialValidator,
+} = require('../validators/marketplaceValidator');
 
 // All routes below this line require Admin authentication
 router.use(protect, authorize('admin'));
@@ -86,5 +94,17 @@ router.get('/reports', adminController.getReports);
  *     summary: Resolve a report
  */
 router.patch('/reports/:id/resolve', adminController.resolveReport);
+
+/**
+ * Admin Marketplace & Public Landing Controls
+ */
+router.get('/marketplace', marketplaceController.getAdminMarketplaceConfig);
+router.patch('/marketplace/settings', updateSettingsValidator, validate, marketplaceController.updateSettings);
+router.post('/marketplace/categories', categoryValidator, validate, marketplaceController.createCategory);
+router.patch('/marketplace/categories/:id', categoryValidator, validate, marketplaceController.updateCategory);
+router.put('/marketplace/faqs', updateFaqsValidator, validate, marketplaceController.updateFaqs);
+router.post('/marketplace/testimonials', testimonialValidator, validate, marketplaceController.addTestimonial);
+router.patch('/marketplace/testimonials/:id', marketplaceController.updateTestimonial);
+router.delete('/marketplace/testimonials/:id', marketplaceController.deleteTestimonial);
 
 module.exports = router;
